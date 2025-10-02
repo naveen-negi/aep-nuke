@@ -7,6 +7,29 @@ from dataclasses import dataclass
 
 
 @dataclass
+class OAuthConfig:
+    """OAuth configuration for automatic token retrieval"""
+    client_id: str = ""
+    client_secret: str = ""
+    scopes: Optional[list[str]] = None
+    technical_account_id: str = ""
+
+    @classmethod
+    def from_dict(cls, config: Dict[str, Any]) -> "OAuthConfig":
+        """Create OAuth config from dictionary"""
+        return cls(
+            client_id=config.get("client_id", os.getenv("AEP_CLIENT_ID", "")),
+            client_secret=config.get("client_secret", os.getenv("AEP_CLIENT_SECRET", "")),
+            scopes=config.get("scopes"),
+            technical_account_id=config.get("technical_account_id", os.getenv("AEP_TECHNICAL_ACCOUNT_ID", ""))
+        )
+
+    def is_configured(self) -> bool:
+        """Check if OAuth is configured"""
+        return bool(self.client_id and self.client_secret)
+
+
+@dataclass
 class AEPConfig:
     """AEP Configuration"""
     api_key: str
@@ -14,16 +37,23 @@ class AEPConfig:
     access_token: str
     sandbox_name: str
     base_url: str = "https://platform.adobe.io"
+    oauth: Optional[OAuthConfig] = None
 
     @classmethod
     def from_dict(cls, config: Dict[str, Any]) -> "AEPConfig":
         """Create config from dictionary"""
+        # Try OAuth config first
+        oauth_config = None
+        if "oauth" in config:
+            oauth_config = OAuthConfig.from_dict(config["oauth"])
+
         return cls(
             api_key=config.get("api_key", os.getenv("AEP_API_KEY", "")),
             org_id=config.get("org_id", os.getenv("AEP_ORG_ID", "")),
             access_token=config.get("access_token", os.getenv("AEP_ACCESS_TOKEN", "")),
             sandbox_name=config.get("sandbox_name", os.getenv("AEP_SANDBOX_NAME", "prod")),
-            base_url=config.get("base_url", "https://platform.adobe.io")
+            base_url=config.get("base_url", "https://platform.adobe.io"),
+            oauth=oauth_config
         )
 
     @classmethod
@@ -39,8 +69,16 @@ class AEPConfig:
             raise ValueError("api_key is required")
         if not self.org_id:
             raise ValueError("org_id is required")
-        if not self.access_token:
-            raise ValueError("access_token is required")
+
+        # Either access_token OR OAuth credentials must be provided
+        has_token = bool(self.access_token)
+        has_oauth = self.oauth and self.oauth.is_configured()
+
+        if not has_token and not has_oauth:
+            raise ValueError(
+                "Either access_token or OAuth credentials (client_id + client_secret) must be provided"
+            )
+
         if not self.sandbox_name:
             raise ValueError("sandbox_name is required")
 

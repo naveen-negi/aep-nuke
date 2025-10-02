@@ -1,0 +1,42 @@
+# AEP Nuke Configuration File - OAuth Authentication
+# Use OAuth for automatic token retrieval and refresh
+
+# AEP API Configuration
+api_key: "your-client-id-here"  # Same as oauth.client_id
+org_id: "your-org-id-here"
+sandbox_name: "prod"
+base_url: "https://platform.adobe.io"
+
+# OAuth Configuration (Automatic Token Retrieval)
+# Get these from Adobe Developer Console > Your Project > OAuth Server-to-Server
+oauth:
+  client_id: "your-client-id-here"
+  client_secret: "your-client-secret-here"
+  technical_account_id: "your-technical-account-id@techacct.adobe.com"  # Optional
+  scopes:  # Optional - defaults to common scopes
+    - "openid"
+    - "AdobeID"
+    - "read_organizations"
+    - "additional_info.projectedProductContext"
+    - "additional_info.roles"
+
+# NOTE: When using OAuth, you don't need to provide access_token manually.
+# The tool will automatically fetch and refresh tokens as needed.
+
+# Deletion Configuration - INCLUSIVE MODE
+deletion:
+  mode: "inclusive"
+  dry_run: true
+
+  dataflows:
+    - "flow-id-1"
+    - "flow-id-2"
+
+  datasets:
+    - "dataset-id-1"
+
+  queries:
+    - "query-id-1"
+
+  query_templates:
+    - "template-id-1"

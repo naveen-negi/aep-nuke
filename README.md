@@ -20,6 +20,7 @@ The tool respects deletion dependencies and executes deletions in the correct se
 
 ## Features
 
+- ✅ **OAuth authentication** - Automatic token retrieval and refresh (recommended)
 - ✅ **Dry-run mode by default** - Preview deletions before executing
 - ✅ **Two deletion modes** - Inclusive (delete specific) or Exclusive (delete all except specific)
 - ✅ **Configurable via YAML** - Define all resources in a config file
@@ -100,14 +101,62 @@ deletion:
 
 ⚠️ **WARNING: Exclusive mode is very powerful and will delete ALL resources not in the exclude lists!**
 
+### Mode 3: OAuth Authentication (Automatic Token Management)
+
+**Recommended:** Use OAuth for automatic token retrieval and refresh.
+
+```bash
+cp config.oauth.example.yaml config.yaml
+```
+
+Edit `config.yaml`:
+
+```yaml
+api_key: "your-client-id"
+org_id: "your-org-id"
+sandbox_name: "prod"
+
+oauth:
+  client_id: "your-client-id"
+  client_secret: "your-client-secret"
+  # Optional: technical_account_id and scopes
+
+deletion:
+  mode: "inclusive"
+  dry_run: true
+  dataflows: ["flow-id-1"]
+```
+
+**Benefits:**
+- ✅ No need to manually manage access tokens
+- ✅ Automatic token refresh every 24 hours
+- ✅ More secure - tokens never stored in config
+- ✅ Works for long-running operations
+
+**Get OAuth credentials from:**
+1. Adobe Developer Console
+2. Your Project → Credentials
+3. OAuth Server-to-Server
+4. Copy Client ID and Client Secret
+
 ### Alternative: Environment Variables
 
 You can also set credentials via environment variables:
 
+**Manual token:**
 ```bash
 export AEP_API_KEY="your-api-key"
 export AEP_ORG_ID="your-org-id"
 export AEP_ACCESS_TOKEN="your-access-token"
+export AEP_SANDBOX_NAME="prod"
+```
+
+**OAuth:**
+```bash
+export AEP_API_KEY="your-client-id"
+export AEP_ORG_ID="your-org-id"
+export AEP_CLIENT_ID="your-client-id"
+export AEP_CLIENT_SECRET="your-client-secret"
 export AEP_SANDBOX_NAME="prod"
 ```
 
@@ -188,14 +237,34 @@ The tool automatically handles deletion in the correct order:
 
 ## Authentication
 
-AEP Nuke uses the Adobe I/O authentication. You need:
+AEP Nuke supports two authentication methods:
+
+### 1. OAuth Server-to-Server (Recommended)
+
+Automatic token management with OAuth credentials:
+
+- **Client ID** (same as API Key)
+- **Client Secret**
+- **Organization ID**
+- **Sandbox Name**
+
+The tool automatically:
+- Fetches access tokens on startup
+- Refreshes tokens before expiration (24h)
+- Handles token rotation seamlessly
+
+### 2. Manual Access Token
+
+Provide a pre-generated access token:
 
 - **API Key** (`x-api-key`)
 - **Organization ID** (`x-gw-ims-org-id`)
 - **Access Token** (`Authorization: Bearer`)
 - **Sandbox Name** (`x-sandbox-name`)
 
-Refer to [Adobe Experience Platform API Authentication](https://experienceleague.adobe.com/en/docs/experience-platform/landing/api-authentication) for obtaining these credentials.
+**Note:** Tokens expire after 24 hours and must be regenerated manually.
+
+Refer to [Adobe Experience Platform API Authentication](https://experienceleague.adobe.com/en/docs/experience-platform/landing/api-authentication) for obtaining credentials.
 
 ## Safety Features
 
