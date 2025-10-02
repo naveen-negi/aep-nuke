@@ -1,0 +1,43 @@
+# AEP Nuke Configuration File
+# Copy this to config.yaml and fill in your values
+
+# AEP API Configuration
+# You can also set these via environment variables:
+# - AEP_API_KEY
+# - AEP_ORG_ID
+# - AEP_ACCESS_TOKEN
+# - AEP_SANDBOX_NAME
+
+api_key: "your-api-key-here"
+org_id: "your-org-id-here"
+access_token: "your-access-token-here"
+sandbox_name: "prod"  # or your sandbox name
+base_url: "https://platform.adobe.io"  # optional, defaults to this
+
+# Deletion Configuration - INCLUSIVE MODE
+deletion:
+  # Mode: "inclusive" means delete only the specified resources
+  mode: "inclusive"
+
+  # Dry run mode - set to false or use --live flag to actually delete
+  dry_run: true
+
+  # List of dataflow IDs to delete (both source and destination dataflows)
+  dataflows:
+    - "flow-id-1"
+    - "flow-id-2"
+
+  # List of dataset IDs to delete
+  datasets:
+    - "dataset-id-1"
+    - "dataset-id-2"
+
+  # List of query IDs to delete (soft delete)
+  queries:
+    - "query-id-1"
+    - "query-id-2"
+
+  # List of query template IDs to delete
+  query_templates:
+    - "template-id-1"
+    - "template-id-2"

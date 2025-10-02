@@ -1,0 +1,33 @@
+# AEP Nuke Configuration File - EXCLUSIVE MODE
+# This mode deletes EVERYTHING except what you specify to keep
+
+# AEP API Configuration
+api_key: "your-api-key-here"
+org_id: "your-org-id-here"
+access_token: "your-access-token-here"
+sandbox_name: "prod"
+base_url: "https://platform.adobe.io"
+
+# Deletion Configuration - EXCLUSIVE MODE
+deletion:
+  # Mode: "exclusive" means delete everything EXCEPT the resources listed below
+  mode: "exclusive"
+
+  # Dry run mode - set to false or use --live flag to actually delete
+  dry_run: true
+
+  # Resources to KEEP (everything else will be deleted)
+  exclude_dataflows:
+    - "flow-id-to-keep-1"
+    - "flow-id-to-keep-2"
+
+  exclude_datasets:
+    - "dataset-id-to-keep-1"
+    - "dataset-id-to-keep-2"
+
+  exclude_queries:
+    - "query-id-to-keep-1"
+
+  exclude_query_templates:
+    - "template-id-to-keep-1"
+    - "template-id-to-keep-2"
